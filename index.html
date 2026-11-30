@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Portal</title>
+<style>
+body{font-family:Arial;background:#f2f2f2;padding:20px}
+.card{background:#fff;max-width:380px;margin:auto;padding:22px;border-radius:12px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+input{width:100%;padding:13px;margin:10px 0;border:1px solid #ddd;border-radius:8px;font-size:16px;box-sizing:border-box}
+button{width:100%;padding:14px;background:#1a5cff;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:bold}
+#status{margin-top:10px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="card" id="formBox">
+<h2>🎓 Student Portal</h2>
+<p>Enter your Admission Number</p>
+<input id="admNo" placeholder="e.g. ADM/2024/001">
+<button onclick="submitAdm()">Submit</button>
+<p id="status"></p>
+</div>
+
+<div class="card" id="waitBox" style="display:none">
+<h2>⏳ Waiting for Approval</h2>
+<p>Admin is checking your Admission Number...</p>
+</div>
+
+<script>
+const API = ""; // Render will fill this - leave empty for now, we set it after deploy
+
+async function submitAdm(){
+  let adm = document.getElementById('admNo').value.trim();
+  if(!adm){ alert("Enter admission number"); return; }
+
+  document.getElementById('status').innerText = "Sending...";
+
+  let res = await fetch(API + "/submit", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ admissionNumber: adm })
+  });
+  let data = await res.json();
+  let appId = data.id;
+
+  document.getElementById('formBox').style.display="none";
+  document.getElementById('waitBox').style.display="block";
+
+  let check = setInterval(async ()=>{
+    let r = await fetch(API + "/status?id=" + appId);
+    let s = await r.json();
+    if(s.status === "approved"){
+      clearInterval(check);
+      window.location.href = "class.html?id=" + appId + "&adm=" + encodeURIComponent(adm);
+    }
+    if(s.status === "rejected"){
+      clearInterval(check);
+      document.getElementById('waitBox').innerHTML = "<h2>❌ Rejected</h2><p>Admission number is incorrect.<br>Please check and try again.</p><button onclick='location.reload()'>Try Again</button>";
+    }
+  }, 3000);
+}
+</script>
+</body>
+</html>
