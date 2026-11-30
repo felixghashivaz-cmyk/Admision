@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Class</title>
+<style>
+body{font-family:Arial;background:#eef2ff;padding:20px}
+.card{background:#fff;max-width:380px;margin:auto;padding:22px;border-radius:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>✅ Welcome!</h2>
+<p>Your Admission Number was approved.</p>
+<p><b>Admission No:</b> <span id="adm"></span></p>
+<hr>
+<h3>📚 Your Class</h3>
+<p>Class: Form 1A</p>
+<p>Teacher: Mr. Mensah</p>
+<p>Next Lesson: Maths - 9:00 AM</p>
+</div>
+<script>
+let params = new URLSearchParams(location.search);
+document.getElementById('adm').innerText = params.get('adm') || '';
+</script>
+</body>
+</html>
